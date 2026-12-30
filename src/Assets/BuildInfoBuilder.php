@@ -2,22 +2,26 @@
 declare(strict_types = 1);
 namespace Slothsoft\Server\DanielSchulz\Assets;
 
-use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromElementDelegate;
+use DOMDocument;
+use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
+use Slothsoft\Farah\Module\Asset\AssetArguments;
+use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\DOMWriterResultBuilder;
-use DOMDocument;
-use DOMElement;
 
 final class BuildInfoBuilder implements ExecutableBuilderStrategyInterface {
     
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
-        $project = $args->get('project');
-        $branch = $args->get('branch');
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
+        assert($typedArgs instanceof AssetArguments);
+        $project = $typedArgs->get('project');
+        $branch = $typedArgs->get('branch');
         
-        $closure = function (DOMDocument $targetDoc) use ($context, $args, $project, $branch): DOMElement {
+        $writer = new DOMWriterFromDocumentDelegate(static function () use ($context, $args, $project, $branch): DOMDocument {
+            $targetDoc = new DOMDocument();
+            $targetDoc->documentURI = (string) $context->createRealUrl($args);
             $rootNode = $targetDoc->createElement('builds');
             $rootNode->setAttribute('url', (string) $context->createUrl($args));
             $projects = [];
@@ -42,9 +46,9 @@ final class BuildInfoBuilder implements ExecutableBuilderStrategyInterface {
                 $node->textContent = $project;
                 $rootNode->appendChild($node);
             }
-            return $rootNode;
-        };
-        $writer = new DOMWriterFromElementDelegate($closure);
+            $targetDoc->appendChild($rootNode);
+            return $targetDoc;
+        });
         $resultBuilder = new DOMWriterResultBuilder($writer, 'builds.xml');
         return new ExecutableStrategies($resultBuilder);
     }

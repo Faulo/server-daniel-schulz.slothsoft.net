@@ -5,23 +5,23 @@ namespace Slothsoft\Server\DanielSchulz;
 
 use DOMDocument;
 use Slothsoft\Farah\Http\MessageFactory;
+use Slothsoft\Farah\Kernel;
 use Slothsoft\Farah\RequestStrategy\LookupPageStrategy;
 use Slothsoft\FarahTesting\Module\AbstractTestCase;
 
 final class IndexTest extends AbstractTestCase {
     
-    public function testIndex() {
-        $_SERVER['REQUEST_URI'] = '/';
-        
+    public function testIndex(): void {
+        $request = MessageFactory::createServerRequest();
+        $request = $request->withUri($request->getUri()->withPath('/'));
         $requestStrategy = new LookupPageStrategy();
-        
-        $request = MessageFactory::createServerRequest($_SERVER, $_REQUEST, $_FILES);
-        
         $response = $requestStrategy->process($request);
-        
-        $data = (string) $response->getBody();
-        
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertFalse(Kernel::shouldTrack($request));
         $doc = new DOMDocument();
-        $this->assertTrue($doc->loadXML($data));
+        $this->assertTrue($doc->loadXML((string) $response->getBody()));
+        $this->assertSame('en-us', $doc->documentElement->getAttribute('lang'));
+        $this->assertSame('News', $doc->getElementsByTagName('h1')->item(0)?->textContent);
     }
 }

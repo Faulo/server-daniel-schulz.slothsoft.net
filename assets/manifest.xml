@@ -27,7 +27,6 @@
 
     <directory name="sitemap">
         <resource use="template" name="template" type="application/xslt+xml" />
-        <use-document ref="/api/build" name="builds" />
         <use-document ref="/downloads" name="downloads" />
         <use-document ref="/resumes" name="resumes" />
         <use-document ref="/games?load=tree" name="games" />
@@ -70,12 +69,12 @@
             <import ref="/api/default" />
             <use-document ref="/tetris/game" name="content" />
         </fragment>
-        <fragment name="build">
+        <fragment name="webgl-build">
             <use-template ref="/xsl/_build" />
             <use-document ref="//slothsoft@farah/sites" name="sites" />
             <link-stylesheet ref="/css/layout" />
             <link-stylesheet ref="/css/fonts" />
-            <use-document ref="/api/build" name="content" />
+            <use-document ref="/api/webgl" name="content" />
         </fragment>
         <fragment name="resume">
             <use-template ref="/xsl/_resume" />
@@ -107,6 +106,7 @@
             <use-template ref="/xsl/imageList" />
             <use-document ref="/static/images" name="images" />
         </fragment>
-        <custom-asset name="build" executable-builder="Slothsoft\Server\DanielSchulz\Assets\BuildInfoBuilder" parameter-filter="Slothsoft\Server\DanielSchulz\Assets\BuildParameterFilter" />
+        <custom-asset name="webgl" executable-builder="Slothsoft\Server\DanielSchulz\Assets\WebGLInfoBuilder" parameter-filter="Slothsoft\Server\DanielSchulz\Assets\BuildParameterFilter" />
+        <custom-asset name="build" executable-builder="Slothsoft\Server\DanielSchulz\Assets\APKInfoBuilder" parameter-filter="Slothsoft\Server\DanielSchulz\Assets\BuildParameterFilter" />
     </fragment>
 </assets>

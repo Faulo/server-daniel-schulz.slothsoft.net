@@ -10,7 +10,8 @@ final class BuildParameterFilter extends AbstractMapParameterFilter {
     protected function createValueSanitizers(): array {
         return [
             'project' => new StringSanitizer(),
-            'branch' => new StringSanitizer()
+            'branch' => new StringSanitizer(),
+            'version' => new StringSanitizer()
         ];
     }
 }

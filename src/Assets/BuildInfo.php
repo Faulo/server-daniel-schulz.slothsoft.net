@@ -2,44 +2,39 @@
 declare(strict_types = 1);
 namespace Slothsoft\Server\DanielSchulz\Assets;
 
+use DOMDocument;
+use RuntimeException;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\FileSystem;
 
 final class BuildInfo {
     
-    const BUILD_DIRECTORY = 'Builds';
+    public const string INDEX_FILE = '/index.html';
     
-    const INDEX_FILE = '/index.html';
-    
-    const SETTINGS_FILE = '/Build/Game.json';
+    public const string SETTINGS_FILE = '/Build/Game.json';
     
     public static function loadBuilds(string $project, string $branch): iterable {
-        foreach (FileSystem::scanDir(self::BUILD_DIRECTORY, FileSystem::SCANDIR_EXCLUDE_FILES) as $p) {
-            foreach (FileSystem::scanDir(self::BUILD_DIRECTORY . DIRECTORY_SEPARATOR . $p, FileSystem::SCANDIR_EXCLUDE_FILES) as $b) {
-                $build = new BuildInfo($p, $b);
-                if ($build->project === $project and $build->branch === $branch) {
-                    if ($build->isValid()) {
-                        $build->load();
-                    }
+        foreach (BuildDirectory::projects() as $projectName => $directory) {
+            foreach (BuildDirectory::directories($directory) as $branchName => $path) {
+                $build = new self((string) $projectName, $branchName, $path);
+                if (! $build->isValid()) {
+                    continue;
+                }
+                if ($build->project === $project && $build->branch === $branch) {
+                    $build->load();
                 }
                 yield $build;
             }
         }
     }
     
-    public $project;
-    
-    public $branch;
-    
-    public $settings;
-    
-    public $indexDocument;
-    
-    public $unityVersion;
-    
-    private function __construct(string $project, string $branch) {
-        $this->project = $project;
-        $this->branch = $branch;
+    public ?array $settings = null;
+
+    public ?DOMDocument $indexDocument = null;
+
+    public ?string $unityVersion = null;
+
+    private function __construct(public string $project, public string $branch, private readonly string $directory) {
     }
     
     public function getAttributes(): iterable {
@@ -62,11 +57,12 @@ final class BuildInfo {
     }
     
     public function isValid(): bool {
-        return file_exists($this->getIndexFile());
+        $index = $this->getIndexFile();
+        return is_file($index) && ! is_link($index) && is_readable($index);
     }
     
     private function getIndexFile(): string {
-        return self::BUILD_DIRECTORY . "/$this->project/$this->branch" . self::INDEX_FILE;
+        return $this->directory . self::INDEX_FILE;
     }
     
     private function getSettings($textContent): array {
@@ -76,7 +72,7 @@ final class BuildInfo {
         } else {
             $settingsFile = self::SETTINGS_FILE;
         }
-        $file = self::BUILD_DIRECTORY . "/$this->project/$this->branch" . $settingsFile;
+        $file = $this->directory . $settingsFile;
         if (is_file($file)) {
             $this->unityVersion = '2019';
             return $this->parseSettings(file_get_contents($file));
@@ -89,23 +85,23 @@ final class BuildInfo {
             $this->unityVersion = '2021';
             return $this->parseSettings($match[1]);
         }
-        throw new \Exception('Unable to determine settings from index.html');
+        throw new RuntimeException('Unable to determine settings from index.html');
     }
     
     private function parseSettings($json): array {
         $json = trim($json);
         $json = str_replace('buildUrl + "', '"Build', $json);
         $json = str_replace('unityShowBanner', 'false', $json);
-        $json = preg_replace('~^([\w]+):~', '"$1":', $json);
-        $json = preg_replace('~",\s+\}~', '"}', $json);
+        $json = preg_replace('~^(\w+):~', '"$1":', $json);
+        $json = preg_replace('~",\s+}~', '"}', $json);
         $json = preg_replace('~\s([a-zA-Z]+):\s~', ' "$1": ', $json);
         $json = preg_replace('~\s([a-zA-Z]+):\s~', ' "$1": ', $json);
         $json = preg_replace('~//.+~', '', $json);
-        $json = preg_replace('~,\s+\}$~', '}', $json);
+        $json = preg_replace('~,\s+}$~', '}', $json);
         return json_decode($json, true);
     }
     
-    private function load() {
+    private function load(): void {
         $this->indexDocument = @DOMHelper::loadDocument($this->getIndexFile(), true);
         $this->settings = $this->getSettings($this->indexDocument->textContent);
     }

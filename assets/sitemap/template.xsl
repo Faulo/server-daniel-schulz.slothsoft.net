@@ -72,7 +72,13 @@
             <xsl:for-each select=".//sfm:document-info">
                 <xsl:sort select=".//ssp:release-date" data-type="number" />
                 <xsl:variable name="title" select=".//ssp:title" />
-                <page name="{@name}" title="{$title}" ref="pages/default" status-active="" status-public="" />
+                <page name="{@name}" title="{$title}" ref="pages/default" status-active="">
+                    <xsl:if test=".//ssp:press-can-request-copy">
+                        <xsl:attribute name="status-public"/>
+                    </xsl:if>
+                    <sfm:param name="project" value="{@name}"/>
+                    <file name="Builds" ref="api/build" status-active="" />
+                </page>
             </xsl:for-each>
         </page>
     </xsl:template>
@@ -87,4 +93,3 @@
         </page>
     </xsl:template>
 </xsl:stylesheet>
-				

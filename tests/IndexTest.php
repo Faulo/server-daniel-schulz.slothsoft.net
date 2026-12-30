@@ -11,6 +11,7 @@ use Slothsoft\FarahTesting\Module\AbstractTestCase;
 
 final class IndexTest extends AbstractTestCase {
     
+    /** @runInSeparateProcess */
     public function testIndex(): void {
         $request = MessageFactory::createServerRequest();
         $request = $request->withUri($request->getUri()->withPath('/'));

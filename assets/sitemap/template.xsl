@@ -73,7 +73,7 @@
                 <xsl:sort select=".//ssp:release-date" data-type="number" />
                 <xsl:variable name="title" select=".//ssp:title" />
                 <page name="{@name}" title="{$title}" ref="pages/default" status-active="">
-                    <xsl:if test=".//ssp:press-can-request-copy">
+                    <xsl:if test=".//ssp:release-date">
                         <xsl:attribute name="status-public"/>
                     </xsl:if>
                     <sfm:param name="project" value="{@name}"/>

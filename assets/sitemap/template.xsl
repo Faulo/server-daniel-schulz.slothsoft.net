@@ -72,7 +72,7 @@
             <xsl:for-each select=".//sfm:document-info">
                 <xsl:sort select=".//ssp:release-date" data-type="number" />
                 <xsl:variable name="title" select=".//ssp:title" />
-                <page name="{@name}" title="{$title}" ref="pages/default" status-active="">
+                <page name="{@name}" title="{$title}" ref="pages/game" status-active="">
                     <xsl:if test=".//ssp:release-date">
                         <xsl:attribute name="status-public"/>
                     </xsl:if>

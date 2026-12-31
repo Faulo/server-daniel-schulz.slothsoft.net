@@ -553,16 +553,16 @@
         },
         {
             "name": "slothsoft/core",
-            "version": "1.17.4",
+            "version": "1.17.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Faulo/slothsoft-core.git",
-                "reference": "786a453907fc0aee9d5e8a2117afd3944012aed4"
+                "reference": "1d593737c39e11c8cecbff14734c52cd17119397"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Faulo/slothsoft-core/zipball/786a453907fc0aee9d5e8a2117afd3944012aed4",
-                "reference": "786a453907fc0aee9d5e8a2117afd3944012aed4",
+                "url": "https://api.github.com/repos/Faulo/slothsoft-core/zipball/1d593737c39e11c8cecbff14734c52cd17119397",
+                "reference": "1d593737c39e11c8cecbff14734c52cd17119397",
                 "shasum": ""
             },
             "require": {
@@ -633,23 +633,23 @@
             ],
             "support": {
                 "issues": "https://github.com/Faulo/slothsoft-core/issues",
-                "source": "https://github.com/Faulo/slothsoft-core/tree/1.17.4"
+                "source": "https://github.com/Faulo/slothsoft-core/tree/1.17.5"
             },
-            "time": "2026-12-30T20:01:19+00:00",
-            "published-time": "2026-12-30T20:04:32+00:00"
+            "time": "2026-12-31T13:08:15+00:00",
+            "published-time": "2026-12-31T13:15:08+00:00"
         },
         {
             "name": "slothsoft/farah",
-            "version": "2.0.0",
+            "version": "2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Faulo/slothsoft-farah.git",
-                "reference": "935c3fc15ea90b173ef1bfc6e19c82a3487247ef"
+                "reference": "f5e28d2bc51a0ce60fc1f73a37616b8cb9b61f26"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Faulo/slothsoft-farah/zipball/935c3fc15ea90b173ef1bfc6e19c82a3487247ef",
-                "reference": "935c3fc15ea90b173ef1bfc6e19c82a3487247ef",
+                "url": "https://api.github.com/repos/Faulo/slothsoft-farah/zipball/f5e28d2bc51a0ce60fc1f73a37616b8cb9b61f26",
+                "reference": "f5e28d2bc51a0ce60fc1f73a37616b8cb9b61f26",
                 "shasum": ""
             },
             "require": {
@@ -687,7 +687,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "2.0.x-dev"
+                    "dev-main": "2.1.x-dev"
                 }
             },
             "autoload": {
@@ -717,10 +717,10 @@
             ],
             "support": {
                 "issues": "https://github.com/Faulo/slothsoft-farah/issues",
-                "source": "https://github.com/Faulo/slothsoft-farah/tree/2.0.0"
+                "source": "https://github.com/Faulo/slothsoft-farah/tree/2.1.0"
             },
-            "time": "2026-12-30T21:51:24+00:00",
-            "published-time": "2026-12-30T22:05:01+00:00"
+            "time": "2026-12-31T01:54:09+00:00",
+            "published-time": "2026-12-31T12:33:25+00:00"
         },
         {
             "name": "slothsoft/schema",

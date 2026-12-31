@@ -47,6 +47,22 @@
                                     <xsl:value-of select="$requestedPage/@name" />
                                     <xsl:text>.content</xsl:text>
                                 </div>
+                                <xsl:for-each select="sfm:document-info[@name='builds']/branches[branch]">
+                                    <article>
+                                        <h2>Latest builds</h2>
+                                        <ul>
+                                            <xsl:for-each select="branch">
+                                                <xsl:sort select="@name" />
+                                                <li>
+                                                    <a href="{$requestedPage/sfs:file[@name='Builds']/@uri}{@query}">
+                                                        <xsl:text>Download </xsl:text>
+                                                        <xsl:value-of select="@name" />
+                                                    </a>
+                                                </li>
+                                            </xsl:for-each>
+                                        </ul>
+                                    </article>
+                                </xsl:for-each>
                             </xsl:otherwise>
                         </xsl:choose>
                     </main>

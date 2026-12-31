@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Server\DanielSchulz\Assets;
 
+use Exception;
 use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -25,6 +26,7 @@ use SplFileInfo;
 
 final class APKInfoBuilder implements ExecutableBuilderStrategyInterface {
     
+    /** @throws Exception */
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, AssetArgumentsInterface $typedArgs): ExecutableStrategies {
         assert($typedArgs instanceof AssetArguments);
         
@@ -41,7 +43,7 @@ final class APKInfoBuilder implements ExecutableBuilderStrategyInterface {
                     throw new HttpDownloadAssetException(new ExecutableStrategies(new FileInfoResultBuilder($file)));
                 }
             }
-            throw new HttpStatusException('APK build not found.', StatusCode::STATUS_NOT_FOUND);
+            throw new HttpStatusException('Build not found.', StatusCode::STATUS_NOT_FOUND);
         }
         
         $url = $context->createUrl();
@@ -53,7 +55,10 @@ final class APKInfoBuilder implements ExecutableBuilderStrategyInterface {
         return new ExecutableStrategies(new ChunkWriterResultBuilder($writer, 'builds.json'));
     }
     
-    /** @return iterable<array{string, string, SplFileInfo}> */
+    /**
+     * @return iterable<array{string, string, SplFileInfo}>
+     * @throws Exception
+     */
     private static function findBuilds(string $project): iterable {
         $root = BuildDirectory::projects()[$project] ?? null;
         if ($root === null) {
@@ -61,17 +66,35 @@ final class APKInfoBuilder implements ExecutableBuilderStrategyInterface {
         }
         
         $directory = new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS);
-        foreach (new RecursiveIteratorIterator($directory) as $file) {
+        $files = new RecursiveIteratorIterator($directory);
+        $files->setMaxDepth(1);
+        $branches = [];
+        foreach ($files as $file) {
             if ($file->isLink() || ! $file->isFile() || ! $file->isReadable()) {
                 continue;
             }
-            $path = str_replace(DIRECTORY_SEPARATOR, '/', substr($file->getPathname(), strlen($root) + 1));
-            if (preg_match('~^((?:[^./][^/]*/)*[^./][^/]*)/([a-fA-F0-9]{7,64})\.apk$~Du', $path, $matches)) {
-                yield [$matches[1], $matches[2], $file];
+            $parts = explode(DIRECTORY_SEPARATOR, substr($file->getPathname(), strlen($root) + 1));
+            if (count($parts) === 2) {
+                [$branch, $filename] = $parts;
+                $branches[$branch][$filename] = $file;
+            }
+        }
+
+        foreach ($branches as $branch => $entries) {
+            $versions = array_map(static fn(SplFileInfo $file): string => pathinfo($file->getFilename(), PATHINFO_FILENAME), $entries);
+            $counts = array_count_values($versions);
+            foreach ($entries as $filename => $file) {
+                $version = $versions[$filename];
+                // Keep every file addressable when several share a version.
+                if ($version === '' || $counts[$version] > 1 || isset($entries[$version])) {
+                    $version = $file->getFilename();
+                }
+                yield [(string) $branch, $version, $file];
             }
         }
     }
     
+    /** @throws Exception */
     private static function index(FarahUrl $assetUrl, string $project): array {
         $builds = [];
         foreach (self::findBuilds($project) as [$branch, $version, $file]) {

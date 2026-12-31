@@ -47,7 +47,7 @@
                     <page name="{.}" status-active="">
                         <sfm:param name="project" value="{.}" />
                         <xsl:for-each select="../build-info[@project = current()]">
-                            <page name="{@branch}" ref="pages/build" status-active="" status-public="">
+                            <page name="{@branch}" ref="pages/webgl-build" status-active="" status-public="">
                                 <sfm:param name="branch" value="{@branch}" />
                             </page>
                         </xsl:for-each>

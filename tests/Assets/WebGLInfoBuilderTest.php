@@ -4,12 +4,9 @@ declare(strict_types = 1);
 namespace Slothsoft\Server\DanielSchulz\Assets;
 
 use Exception;
-use GuzzleHttp\Psr7\Uri;
 use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
-use Slothsoft\Farah\Http\MessageFactory;
 use Slothsoft\Farah\Module\Module;
-use Slothsoft\Farah\RequestStrategy\LookupPageStrategy;
 use Slothsoft\FarahTesting\Module\AbstractTestCase;
 
 final class WebGLInfoBuilderTest extends AbstractTestCase {
@@ -29,7 +26,7 @@ final class WebGLInfoBuilderTest extends AbstractTestCase {
         mkdir("$root/SnowGlobe/main", 0777, true);
         file_put_contents("$root/SnowGlobe/main/abcdef0.apk", 'apk');
 
-        $url = FarahUrl::createFromReference('farah://slothsoft@daniel-schulz.slothsoft.net/api/build?project=Example&branch=main');
+        $url = FarahUrl::createFromReference('farah://slothsoft@daniel-schulz.slothsoft.net/api/webgl?project=Example&branch=main');
         $result = Module::resolveToResult($url);
         $this->assertSame('application/xml', $result->lookupMimeType());
         $document = $result->lookupDOMWriter()->toDocument();
@@ -41,11 +38,8 @@ final class WebGLInfoBuilderTest extends AbstractTestCase {
         $this->assertSame('Studio', $build->getAttribute('credits'));
         $this->assertSame('2019', $build->getAttribute('unityVersion'));
 
-        $request = MessageFactory::createCustomRequest('GET', new Uri('https://portfolio.test/Builds/Example/main/'));
-        $strategy = new LookupPageStrategy();
-        $response = $strategy->process($request);
-        $this->assertSame(200, $response->getStatusCode());
-        $body = (string) $response->getBody();
+        $page = FarahUrl::createFromReference('/pages/webgl-build?project=Example&branch=main', $url);
+        $body = Module::resolveToResult($page)->lookupStringWriter()->toString();
         $this->assertStringContainsString('Demo v1.0', $body);
         $this->assertStringContainsString('src="Build/UnityLoader.js"', $body);
     }

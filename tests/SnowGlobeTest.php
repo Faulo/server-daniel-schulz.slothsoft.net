@@ -8,9 +8,9 @@ use GuzzleHttp\Psr7\Uri;
 use Psr\Http\Message\ResponseInterface;
 use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Farah\Http\MessageFactory;
+use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\Farah\RequestStrategy\LookupPageStrategy;
 use Slothsoft\FarahTesting\Module\AbstractTestCase;
-use ZipArchive;
 
 final class SnowGlobeTest extends AbstractTestCase {
 
@@ -45,7 +45,7 @@ final class SnowGlobeTest extends AbstractTestCase {
         ServerEnvironment::setDataDirectory(temp_dir(__CLASS__));
         $response = $this->get(self::INDEX);
         $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame('[]', (string) $response->getBody());
+        $this->assertSame('{}', (string) $response->getBody());
     }
 
     /**
@@ -58,45 +58,51 @@ final class SnowGlobeTest extends AbstractTestCase {
         $root = "$data/builds/SnowGlobe";
         mkdir("$root/feature/ski+test", 0777, true);
         mkdir("$root/main");
-        $hash = str_repeat('a', 40);
-        $path = "$root/feature/ski+test/$hash.apk";
-        $apk = new ZipArchive();
-        $this->assertTrue($apk->open($path, ZipArchive::CREATE));
-        $apk->addFromString('META-INF/com.android.games.engine.build_fingerprint', '6000.3.31f1;IL2CPP;Release;AppEntry:2');
-        $apk->addFromString('assets/bin/Data/boot.config', 'build-guid=' . str_repeat('b', 32));
-        $apk->addFromString('lib/arm64-v8a/libunity.so', '');
-        $apk->close();
-        file_put_contents("$root/main/$hash.apk", 'older build');
-        touch("$root/main/$hash.apk", 1000000000);
+        $version = str_repeat('a', 40);
+        $latest = str_repeat('b', 40);
+        file_put_contents("$root/feature/ski+test/$version.apk", 'feature build');
+        file_put_contents("$root/main/$version.apk", 'older build');
+        file_put_contents("$root/main/$latest.apk", 'newer build');
+        touch("$root/main/$version.apk", 1000000000);
+        touch("$root/main/$latest.apk", 1100000000);
         file_put_contents("$root/main/notes.txt", 'private');
         file_put_contents("$root/main/unrelated.apk", '');
-        file_put_contents("$root/$hash.apk", '');
+        file_put_contents("$root/$version.apk", '');
         mkdir("$data/builds/Other/main", 0777, true);
-        file_put_contents("$data/builds/Other/main/$hash.apk", 'other project');
+        file_put_contents("$data/builds/Other/main/$version.apk", 'other project');
 
-        $response = $this->get(self::INDEX);
+        $response = $this->get('https://portfolio.test:80/Games/SnowGlobe/Builds');
         $this->assertSame(200, $response->getStatusCode());
         $this->assertStringStartsWith('application/json', $response->getHeaderLine('Content-Type'));
         $builds = json_decode((string) $response->getBody(), true, flags: JSON_THROW_ON_ERROR);
-        $this->assertSame(['feature/ski+test', 'main'], array_column($builds, 'branch'));
-        $build = $builds[0];
-        $this->assertSame($hash, $build['commit']);
-        $this->assertSame(filesize($path), $build['sizeBytes']);
-        $this->assertSame(hash_file('sha256', $path), $build['sha256']);
-        $this->assertSame('6000.3.31f1', $build['unityVersion']);
-        $this->assertSame('IL2CPP', $build['scriptingBackend']);
-        $this->assertSame('Release', $build['configuration']);
-        $this->assertSame(str_repeat('b', 32), $build['buildGuid']);
-        $this->assertSame(['arm64-v8a'], $build['abis']);
-        $this->assertStringStartsWith(self::INDEX . '?', $build['downloadUrl']);
-        $download = $this->get($build['downloadUrl']);
+        $this->assertEqualsCanonicalizing(['feature/ski+test', 'main'], array_keys($builds));
+        $this->assertSame([$latest, $version], array_column($builds['main'], 'version'));
+        $this->assertSame([$version], array_column($builds['feature/ski+test'], 'version'));
+        $build = $builds['main'][0];
+        $this->assertEqualsCanonicalizing(['version', 'sizeBytes', 'modifiedAt', 'downloadUrl'], array_keys($build));
+        $this->assertSame(strlen('newer build'), $build['sizeBytes']);
+        $this->assertSame(gmdate(DATE_ATOM, 1100000000), $build['modifiedAt']);
+
+        $url = new Uri($builds['feature/ski+test'][0]['downloadUrl']);
+        $this->assertSame('https', $url->getScheme());
+        $this->assertSame('portfolio.test', $url->getHost());
+        $this->assertNull($url->getPort());
+        $this->assertSame('/slothsoft@daniel-schulz.slothsoft.net/api/build', $url->getPath());
+        $request = MessageFactory::createCustomRequest('GET', $url);
+        $strategy = new LookupAssetStrategy();
+        $download = $strategy->process($request);
         $this->assertSame(200, $download->getStatusCode());
-        $this->assertStringStartsWith("attachment; filename=\"$hash.apk\"", $download->getHeaderLine('Content-Disposition'));
-        $this->assertSame(file_get_contents($path), (string) $download->getBody());
-        $this->assertSame('older build', (string) $this->get($builds[1]['downloadUrl'])->getBody());
-        $this->assertSame('older build', (string) $this->get($builds[1]['downloadUrl'] . '&project=Other')->getBody());
-        foreach (['main/notes.txt', 'main/unrelated.apk', "main/../$hash.apk", "missing/$hash.apk"] as $invalid) {
-            $this->assertSame(404, $this->get(self::INDEX . '?download=' . rawurlencode($invalid))->getStatusCode());
+        $this->assertStringStartsWith("attachment; filename=\"$version.apk\"", $download->getHeaderLine('Content-Disposition'));
+        $this->assertSame('feature build', (string) $download->getBody());
+
+        $main = self::INDEX . "?branch=main&version=$version";
+        $this->assertSame('older build', (string) $this->get($main)->getBody());
+        $this->assertSame('older build', (string) $this->get($main . '&project=Other')->getBody());
+        $this->assertSame('newer build', (string) $this->get(self::INDEX . "?branch=main&version=$latest")->getBody());
+        $this->assertSame(400, $this->get(self::INDEX . '?branch=main')->getStatusCode());
+        $this->assertSame(400, $this->get(self::INDEX . "?version=$version")->getStatusCode());
+        foreach (['branch=main&version=unrelated', "branch=main/..&version=$version", "branch=missing&version=$version"] as $invalid) {
+            $this->assertSame(404, $this->get(self::INDEX . '?' . $invalid)->getStatusCode());
         }
     }
 }

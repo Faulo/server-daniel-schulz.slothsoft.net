@@ -18,7 +18,6 @@
     },
     "require": {
         "ext-dom": "*",
-        "ext-zip": "*",
         "slothsoft/core": "*",
         "slothsoft/farah": "*",
         "slothsoft/schema": "*"

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet version="1.0" xmlns="http://www.w3.org/1999/xhtml" xmlns:sfs="http://schema.slothsoft.net/farah/sitemap" xmlns:html="http://www.w3.org/1999/xhtml" xmlns:svg="http://www.w3.org/2000/svg" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-    xmlns:sfm="http://schema.slothsoft.net/farah/module" xmlns:ssp="http://schema.slothsoft.net/schema/presskit" xmlns:sfd="http://schema.slothsoft.net/farah/dictionary">
+    xmlns:sfm="http://schema.slothsoft.net/farah/module" xmlns:ssp="http://schema.slothsoft.net/schema/presskit" xmlns:sfd="http://schema.slothsoft.net/farah/dictionary"
+    xmlns:str="http://exslt.org/strings" exclude-result-prefixes="str">
 
     <xsl:import href="farah://slothsoft@schema/xsl/presskit.functions" />
 
@@ -47,6 +48,22 @@
                                     <xsl:value-of select="$requestedPage/@name" />
                                     <xsl:text>.content</xsl:text>
                                 </div>
+                                <xsl:for-each select="$requestedPage/sfs:page[@name='WebGL']">
+                                    <article>
+                                        <h2>Play in browser</h2>
+                                        <ul>
+                                            <xsl:for-each select="sfs:page">
+                                                <xsl:sort select="@name" />
+                                                <li>
+                                                    <a href="{../@uri}{str:encode-uri(@name, true())}/">
+                                                        <xsl:text>Play </xsl:text>
+                                                        <xsl:value-of select="@name" />
+                                                    </a>
+                                                </li>
+                                            </xsl:for-each>
+                                        </ul>
+                                    </article>
+                                </xsl:for-each>
                                 <xsl:for-each select="sfm:document-info[@name='builds']/branches[branch]">
                                     <article>
                                         <h2>Latest builds</h2>

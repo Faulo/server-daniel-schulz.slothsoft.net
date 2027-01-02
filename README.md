@@ -20,10 +20,18 @@ ddev exec vendor/bin/phpunit
 
 ## Game builds
 
-Both builders use the server's `data/builds` directory.
-`WebGLInfoBuilder` lists branches with a `<project>/<branch>/index.html`
-through the `/api/webgl` XML asset. The `/pages/webgl-build` fragment renders
-the selected project and branch.
+Both builders use the server's `data/builds` directory. Put the complete Unity
+WebGL export in `<project>/<branch>/html/`, alongside the branch's APKs.
+`WebGLInfoBuilder` lists branches with a readable `html/index.html` through
+the `/api/webgl` XML asset, even when the branch has no downloads.
+
+The **Play in browser** section on `/Games/<project>/` links to the unlisted
+`/Games/<project>/WebGL/<branch>/` player pages, such as
+[SnowGlobe main](https://daniel-schulz.ddev.site/Games/SnowGlobe/WebGL/main/).
+The `/WebGL/` directory under each game redirects to the game page.
+The `/pages/webgl-build` fragment
+renders the selected export. The module's `/webgl/<project>/<branch>/` asset
+path serves files from that branch's `html/` directory.
 
 ### SnowGlobe builds
 
@@ -36,8 +44,8 @@ can download the listed files.
 
 Place builds in `data/builds/SnowGlobe/<branch>/<file>`. Every readable regular
 file directly inside a branch directory is downloadable, including files
-without an extension. Files at the project root, deeper files, and symlinks
-are ignored.
+without an extension. The download index ignores files at the project root,
+deeper files (including WebGL exports), and symlinks.
 
 The version is the filename without its last extension. For example,
 `main/preview.apk` has branch `main` and version `preview`. If that version

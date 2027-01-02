@@ -48,7 +48,7 @@ html.build {
 .build #unity-footer, .build .footer {
 	display: table;
 	margin: 0 auto !important;
-	width: 960px;
+	width: 100%;
 }
 
 .build #unity-footer>*, .build .footer>* {
@@ -70,6 +70,8 @@ html.build {
 
 .build canvas {
 	display: block;
+	width: 100%;
+	height: auto;
 }
 
 nav, main {

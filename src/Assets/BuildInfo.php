@@ -12,11 +12,13 @@ final class BuildInfo {
     public const string INDEX_FILE = '/index.html';
     
     public const string SETTINGS_FILE = '/Build/Game.json';
+
+    public const string PLAYER_DIRECTORY = 'html';
     
     public static function loadBuilds(string $project, string $branch): iterable {
         foreach (BuildDirectory::projects() as $projectName => $directory) {
             foreach (BuildDirectory::directories($directory) as $branchName => $path) {
-                $build = new self((string) $projectName, $branchName, $path);
+                $build = new self((string) $projectName, $branchName, $path . '/' . self::PLAYER_DIRECTORY);
                 if (! $build->isValid()) {
                     continue;
                 }
@@ -57,8 +59,12 @@ final class BuildInfo {
     }
     
     public function isValid(): bool {
-        $index = $this->getIndexFile();
-        return is_file($index) && ! is_link($index) && is_readable($index);
+        return self::isPlayerDirectory($this->directory);
+    }
+
+    public static function isPlayerDirectory(string $directory): bool {
+        $index = $directory . self::INDEX_FILE;
+        return ! is_link($directory) && is_file($index) && ! is_link($index) && is_readable($index);
     }
     
     private function getIndexFile(): string {
@@ -73,7 +79,7 @@ final class BuildInfo {
             $settingsFile = self::SETTINGS_FILE;
         }
         $file = $this->directory . $settingsFile;
-        if (is_file($file)) {
+        if (is_file($file) && str_starts_with((string) realpath($file), realpath($this->directory) . DIRECTORY_SEPARATOR)) {
             $this->unityVersion = '2019';
             return $this->parseSettings(file_get_contents($file));
         }

@@ -8,12 +8,8 @@
 
 	<xsl:template match="/*">
 		<xsl:variable name="build" select="//build-info[@name]" />
-		<xsl:variable name="pages"
-			select="*[@name='sites']//sfs:page" />
-		<xsl:variable name="requestedPage"
-			select="$pages[@current]" />
 		<xsl:variable name="relatedPage"
-			select="$pages[@name = $build/@project][not(descendant-or-self::*/@current)]" />
+			select="*[@name='sites']//sfs:page[@current]/parent::sfs:page[@name='WebGL']/parent::sfs:page" />
 		<xsl:variable name="title">
 			<xsl:value-of select="$build/@name" />
 			<xsl:if test="$build/@version">
@@ -32,6 +28,7 @@
 		<xsl:text disable-output-escaping='yes'>&lt;!DOCTYPE html&gt;</xsl:text>
 		<html class="build">
 			<head>
+				<base href="{$build/@base}" />
 				<title>
 					<xsl:value-of select="$title" />
 					<xsl:value-of select="$credits" />
@@ -39,11 +36,7 @@
 				<meta name="viewport"
 					content="width=device-width, initial-scale=1" />
 				<meta name="author" content="Daniel Schulz" />
-				<xsl:for-each select="$build//link">
-					<link>
-						<xsl:copy-of select="@*" />
-					</link>
-				</xsl:for-each>
+				<xsl:apply-templates select="$build//link" mode="resource" />
 			</head>
 			<body>
 				<xsl:choose>
@@ -52,8 +45,9 @@
 							<h1 class="myBody">
 								<xsl:value-of select="$title" />
 							</h1>
-							<div id="{$build//*[@style]/@id}"
-								style="{$build//*[@style]/@style}"></div>
+							<div>
+								<xsl:copy-of select="($build//*[@style])[1]/@id | ($build//*[@style])[1]/@style" />
+							</div>
 							<div class="footer">
 								<div class="webgl-logo"></div>
 								<div class="title">
@@ -130,14 +124,29 @@
 						</div>
 					</xsl:when>
 				</xsl:choose>
-				<xsl:for-each select="$build//script">
-					<script type="application/javascript">
-						<xsl:copy-of select="@*" />
-						<xsl:value-of select="." />
-					</script>
-				</xsl:for-each>
+				<xsl:apply-templates select="$build//script" mode="resource" />
 			</body>
 		</html>
 
+	</xsl:template>
+
+	<xsl:template match="script | link" mode="resource">
+		<xsl:element name="{local-name()}">
+			<xsl:if test="self::script and not(@type)">
+				<xsl:attribute name="type">application/javascript</xsl:attribute>
+			</xsl:if>
+			<xsl:copy-of select="@*[not(name()='src' or name()='href')]" />
+			<xsl:apply-templates select="@src | @href" mode="resource" />
+			<xsl:value-of select="." />
+		</xsl:element>
+	</xsl:template>
+
+	<xsl:template match="@src | @href" mode="resource">
+		<xsl:attribute name="{name()}">
+			<xsl:if test="not(starts-with(., '/')) and not(contains(., ':'))">
+				<xsl:value-of select="ancestor::build-info/@base" />
+			</xsl:if>
+			<xsl:value-of select="." />
+		</xsl:attribute>
 	</xsl:template>
 </xsl:stylesheet>

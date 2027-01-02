@@ -26,8 +26,6 @@
             <file name="favicon.ico" ref="static/favicon" status-active="" />
             <page name="sitemap" ref="//slothsoft@farah/sitemap-generator" status-active="" />
 
-            <xsl:apply-templates select="*[@name = 'builds']" />
-
             <xsl:apply-templates select="*[@name = 'downloads']" />
         </domain>
     </xsl:template>
@@ -36,23 +34,6 @@
         <xsl:for-each select="sfm:fragment-info/sfm:manifest-info">
             <page name="{@name}" ref="pages/resume" status-active="">
                 <sfm:param name="source" value="{@url}" />
-            </page>
-        </xsl:for-each>
-    </xsl:template>
-
-    <xsl:template match="*[@name = 'builds']">
-        <xsl:for-each select="builds">
-            <page name="Builds" redirect=".." status-active="">
-                <xsl:for-each select="project">
-                    <page name="{.}" status-active="">
-                        <sfm:param name="project" value="{.}" />
-                        <xsl:for-each select="../build-info[@project = current()]">
-                            <page name="{@branch}" ref="pages/webgl-build" status-active="" status-public="">
-                                <sfm:param name="branch" value="{@branch}" />
-                            </page>
-                        </xsl:for-each>
-                    </page>
-                </xsl:for-each>
             </page>
         </xsl:for-each>
     </xsl:template>
@@ -78,6 +59,16 @@
                     </xsl:if>
                     <sfm:param name="project" value="{@name}"/>
                     <file name="Builds" ref="api/build" status-active="" />
+                    <xsl:variable name="players" select="/*/*[@name='builds']/builds/build-info[@project=current()/@name]" />
+                    <xsl:if test="$players">
+                        <page name="WebGL" redirect=".." status-active="">
+                            <xsl:for-each select="$players">
+                                <page name="{@branch}" ref="pages/webgl-build" status-active="">
+                                    <sfm:param name="branch" value="{@branch}" />
+                                </page>
+                            </xsl:for-each>
+                        </page>
+                    </xsl:if>
                 </page>
             </xsl:for-each>
         </page>

@@ -37,6 +37,8 @@ final class WebGLInfoBuilder implements ExecutableBuilderStrategyInterface {
                     $buildNode->setAttribute($key, (string) $val);
                 }
                 if ($build->indexDocument) {
+                    $base = $context->getManifest()->createUrl('/webgl')->toAssetHref();
+                    $buildNode->setAttribute('base', $base . '/' . rawurlencode($build->project) . '/' . rawurlencode($build->branch) . '/');
                     $buildNode->appendChild($targetDoc->importNode($build->indexDocument->documentElement, true));
                 }
                 $rootNode->appendChild($buildNode);

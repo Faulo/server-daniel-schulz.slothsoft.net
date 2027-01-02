@@ -27,6 +27,7 @@
 
     <directory name="sitemap">
         <resource use="template" name="template" type="application/xslt+xml" />
+        <use-document ref="/api/webgl" name="builds" />
         <use-document ref="/downloads" name="downloads" />
         <use-document ref="/resumes" name="resumes" />
         <use-document ref="/games?load=tree" name="games" />
@@ -35,6 +36,7 @@
     </directory>
 
     <resource-directory name="downloads" path="../data/downloads" type="*/*" />
+    <directory name="webgl" path-resolver="Slothsoft\Server\DanielSchulz\Assets\WebGLPathResolver" />
 
     <manifest-directory name="tetris" />
 

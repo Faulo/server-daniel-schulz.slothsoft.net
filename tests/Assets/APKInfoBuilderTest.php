@@ -5,6 +5,7 @@ namespace Slothsoft\Server\DanielSchulz\Assets;
 
 use Exception;
 use GuzzleHttp\Psr7\Uri;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Psr\Http\Message\ResponseInterface;
 use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Farah\FarahUrl\FarahUrlStreamIdentifier;
@@ -23,9 +24,9 @@ final class APKInfoBuilderTest extends AbstractTestCase {
     }
 
     /**
-     * @runInSeparateProcess
      * @throws Exception
      */
+    #[RunInSeparateProcess]
     public function testLatestDownloadPerBranch(): void {
         $data = temp_dir(__CLASS__);
         ServerEnvironment::setDataDirectory($data);

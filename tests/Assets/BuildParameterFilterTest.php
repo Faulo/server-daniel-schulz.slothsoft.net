@@ -1,7 +1,9 @@
 <?php
 declare(strict_types = 1);
+
 namespace Slothsoft\Server\DanielSchulz\Assets;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -9,11 +11,14 @@ use PHPUnit\Framework\TestCase;
  *
  * @see BuildParameterFilter
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class BuildParameterFilterTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(BuildParameterFilter::class), "Failed to load class 'Slothsoft\Server\DanielSchulz\Assets\BuildParameterFilter'!");
+        $this->assertTrue(class_exists(BuildParameterFilter::class), 'Failed to load class ' . BuildParameterFilter::class . '.');
     }
 }

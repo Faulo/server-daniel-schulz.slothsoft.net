@@ -1,7 +1,9 @@
 <?php
 declare(strict_types = 1);
+
 namespace Slothsoft\Server\DanielSchulz\Assets;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -9,11 +11,14 @@ use PHPUnit\Framework\TestCase;
  *
  * @see BuildInfo
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class BuildInfoTest extends TestCase {
     
+    #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(BuildInfo::class), "Failed to load class 'Slothsoft\Server\DanielSchulz\Assets\BuildInfo'!");
+        $this->assertTrue(class_exists(BuildInfo::class), 'Failed to load class ' . BuildInfo::class . '.');
     }
 }

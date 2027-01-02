@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Server\DanielSchulz\Assets;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -15,6 +16,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @todo auto-generated
  */
+#[CoversClass(WebGLPathResolver::class)]
 final class WebGLPathResolverTest extends TestCase {
     
     #[Test]

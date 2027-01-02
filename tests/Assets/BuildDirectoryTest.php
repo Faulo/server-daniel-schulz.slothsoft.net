@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\Server\DanielSchulz\Assets;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -15,6 +16,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @todo auto-generated
  */
+#[CoversClass(BuildDirectory::class)]
 final class BuildDirectoryTest extends TestCase {
     
     #[Test]

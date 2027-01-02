@@ -4,4 +4,4 @@ slothsoft:
       defaultModuleAuthority: slothsoft@daniel-schulz.slothsoft.net
       sitemap: 'farah://slothsoft@daniel-schulz.slothsoft.net/sitemap'
     translation:
-      supportedLanguages: [en-us]
+      supportedLanguages: ['en-us']

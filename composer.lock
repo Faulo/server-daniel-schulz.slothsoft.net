@@ -553,16 +553,16 @@
         },
         {
             "name": "slothsoft/core",
-            "version": "1.17.5",
+            "version": "1.18.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Faulo/slothsoft-core.git",
-                "reference": "1d593737c39e11c8cecbff14734c52cd17119397"
+                "reference": "bd7f779149ecebe13a4b22503ef834cc7d084c1a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Faulo/slothsoft-core/zipball/1d593737c39e11c8cecbff14734c52cd17119397",
-                "reference": "1d593737c39e11c8cecbff14734c52cd17119397",
+                "url": "https://api.github.com/repos/Faulo/slothsoft-core/zipball/bd7f779149ecebe13a4b22503ef834cc7d084c1a",
+                "reference": "bd7f779149ecebe13a4b22503ef834cc7d084c1a",
                 "shasum": ""
             },
             "require": {
@@ -588,7 +588,7 @@
                 "ext-gd": "*",
                 "ext-imagick": "*",
                 "ext-mysqli": "*",
-                "phpstan/phpstan": "^2.3.7",
+                "phpstan/phpstan": "^2.4.1",
                 "phpunit/phpunit": "^10.5.67 || ^11.5.58 || ^12.5.52 || ^13.5.7"
             },
             "suggest": {
@@ -604,7 +604,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "1.17.x-dev"
+                    "dev-main": "1.18.x-dev"
                 }
             },
             "autoload": {
@@ -633,10 +633,10 @@
             ],
             "support": {
                 "issues": "https://github.com/Faulo/slothsoft-core/issues",
-                "source": "https://github.com/Faulo/slothsoft-core/tree/1.17.5"
+                "source": "https://github.com/Faulo/slothsoft-core/tree/1.18.0"
             },
-            "time": "2026-12-31T13:08:15+00:00",
-            "published-time": "2026-12-31T13:15:08+00:00"
+            "time": "2027-01-01T16:43:43+00:00",
+            "published-time": "2027-01-01T18:35:25+00:00"
         },
         {
             "name": "slothsoft/farah",
@@ -724,31 +724,31 @@
         },
         {
             "name": "slothsoft/schema",
-            "version": "1.7.6",
+            "version": "1.7.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Faulo/slothsoft-schema.git",
-                "reference": "10bea10eba5e99cf1c7fdebbd15479c921706d94"
+                "reference": "967013060028bcdc57a5342f922eda92d2e49226"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Faulo/slothsoft-schema/zipball/10bea10eba5e99cf1c7fdebbd15479c921706d94",
-                "reference": "10bea10eba5e99cf1c7fdebbd15479c921706d94",
+                "url": "https://api.github.com/repos/Faulo/slothsoft-schema/zipball/967013060028bcdc57a5342f922eda92d2e49226",
+                "reference": "967013060028bcdc57a5342f922eda92d2e49226",
                 "shasum": ""
             },
             "require": {
                 "ext-dom": "*",
                 "php": ">=8.2",
-                "slothsoft/core": "^1.17.1",
-                "slothsoft/farah": "^2.0.0-RC1"
+                "slothsoft/core": "^1.18.0",
+                "slothsoft/farah": "^2.1.0"
             },
             "require-dev": {
                 "ext-libxml": "*",
                 "ext-xsl": "*",
-                "phpstan/phpstan": "^2.3.7",
-                "phpunit/phpunit": "^10.5.67",
-                "slothsoft/farah-testing": "^2.0.0-RC1",
-                "symfony/polyfill-php83": "^1.43.0"
+                "phpstan/phpstan": "^2.4.1",
+                "phpunit/phpunit": "^10.5.67 || ^11.5.58 || ^12.5.52 || ^13.5.7",
+                "slothsoft/farah-testing": "^2.0.0",
+                "symfony/polyfill-php83": "^1.44.1"
             },
             "type": "library",
             "extra": {
@@ -783,10 +783,10 @@
             ],
             "support": {
                 "issues": "https://github.com/Faulo/slothsoft-schema/issues",
-                "source": "https://github.com/Faulo/slothsoft-schema/tree/1.7.6"
+                "source": "https://github.com/Faulo/slothsoft-schema/tree/1.7.7"
             },
-            "time": "2026-12-26T15:20:23+00:00",
-            "published-time": "2026-12-26T15:26:17+00:00"
+            "time": "2027-01-01T21:25:18+00:00",
+            "published-time": "2027-01-01T21:32:00+00:00"
         },
         {
             "name": "slothsoft/w3c",

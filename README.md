@@ -48,7 +48,8 @@ The JSON index maps each branch name to an array of builds sorted by
 `main[0]` contains the latest main build with `version`, `sizeBytes`,
 `modifiedAt`, and an absolute `downloadUrl`.
 
-The SnowGlobe page links to the latest file on each nonempty branch.
+The SnowGlobe page links to the latest file on each nonempty branch and
+shows its file size and UTC modification time.
 The [main download](https://daniel-schulz.ddev.site/Games/SnowGlobe/Builds?branch=main)
 serves the same file as `main[0]`. Modification times are compared in seconds.
 Ties are resolved by ascending version string.
@@ -57,5 +58,6 @@ For a specific build, follow its `downloadUrl` or request
 `/Games/SnowGlobe/Builds?branch=main&version=<version>`. A version without
 a branch returns HTTP 400. An unknown branch or version returns HTTP 404.
 
-The `/pages/game-downloads` fragment uses the `xml` stream of `/api/build`
-to render branch links. The default stream remains the JSON index.
+The `/pages/game` fragment uses the `xml` stream of `/api/build` to render
+branch links and their `sizeBytes` and `modifiedAt` attributes. The default
+stream remains the JSON index.

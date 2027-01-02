@@ -58,6 +58,15 @@
                                                         <xsl:text>Download </xsl:text>
                                                         <xsl:value-of select="@name" />
                                                     </a>
+                                                    <xsl:text> · </xsl:text>
+                                                    <small>
+                                                        <xsl:apply-templates select="@sizeBytes" />
+                                                        <xsl:text> · </xsl:text>
+                                                        <time datetime="{@modifiedAt}">
+                                                            <xsl:value-of select="translate(substring(@modifiedAt, 1, 19), 'T', ' ')" />
+                                                            <xsl:text> UTC</xsl:text>
+                                                        </time>
+                                                    </small>
                                                 </li>
                                             </xsl:for-each>
                                         </ul>
@@ -69,6 +78,25 @@
                 </div>
             </body>
         </html>
+    </xsl:template>
+
+    <xsl:template match="@sizeBytes">
+        <span title="{format-number(number(.), '#,##0')} bytes">
+            <xsl:choose>
+                <xsl:when test=". >= 1000000000">
+                    <xsl:value-of select="format-number(. div 1000000000, '0.## GB')" />
+                </xsl:when>
+                <xsl:when test=". >= 1000000">
+                    <xsl:value-of select="format-number(. div 1000000, '0.## MB')" />
+                </xsl:when>
+                <xsl:when test=". >= 1000">
+                    <xsl:value-of select="format-number(. div 1000, '0.## kB')" />
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:value-of select="concat(., ' B')" />
+                </xsl:otherwise>
+            </xsl:choose>
+        </span>
     </xsl:template>
 
     <xsl:template match="ssp:jam" mode="content">

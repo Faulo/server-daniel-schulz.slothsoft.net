@@ -39,12 +39,18 @@ final class APKInfoBuilderTest extends AbstractTestCase {
         touch("$root/main/0.apk", 1000000000);
         touch("$root/main/b.apk", 1100000000);
         touch("$root/main/a.apk", 1100000000);
-        file_put_contents("$root/qa+test/preview", 'preview');
+        $preview = str_repeat('preview', 200);
+        file_put_contents("$root/qa+test/preview", $preview);
+        touch("$root/qa+test/preview", 1200000000);
 
         $page = (string) $this->get('/Games/SnowGlobe/')->getBody();
         $this->assertSame(2, substr_count($page, self::INDEX . '?branch='));
         $this->assertStringContainsString('href="/Games/SnowGlobe/Builds?branch=main"', $page);
         $this->assertStringContainsString('href="/Games/SnowGlobe/Builds?branch=qa%2Btest"', $page);
+        $this->assertStringContainsString('title="3 bytes">3 B</span>', $page);
+        $this->assertStringContainsString('title="1,400 bytes">1.4 kB</span>', $page);
+        $this->assertStringContainsString('datetime="2004-11-09T11:33:20+00:00">2004-11-09 11:33:20 UTC</time>', $page);
+        $this->assertStringContainsString('datetime="2008-01-10T21:20:00+00:00">2008-01-10 21:20:00 UTC</time>', $page);
 
         $index = json_decode((string) $this->get(self::INDEX)->getBody(), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(['a', 'b', '0'], array_column($index['main'], 'version'));
@@ -52,7 +58,7 @@ final class APKInfoBuilderTest extends AbstractTestCase {
         $this->assertSame(200, $latest->getStatusCode());
         $this->assertStringContainsString('attachment; filename="a.apk"', $latest->getHeaderLine('Content-Disposition'));
         $this->assertSame('tie', (string) $latest->getBody());
-        $this->assertSame('preview', (string) $this->get(self::INDEX . '?branch=qa%2Btest')->getBody());
+        $this->assertSame($preview, (string) $this->get(self::INDEX . '?branch=qa%2Btest')->getBody());
         $this->assertSame('older', (string) $this->get(self::INDEX . '?branch=main&version=0')->getBody());
         $this->assertSame(404, $this->get(self::INDEX . '?branch=empty')->getStatusCode());
         $this->assertSame(404, $this->get(self::INDEX . '?branch=main&version=missing')->getStatusCode());

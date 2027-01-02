@@ -20,7 +20,6 @@ use Slothsoft\Farah\Module\Asset\AssetArguments;
 use Slothsoft\Farah\Module\Asset\AssetArgumentsInterface;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
-use Slothsoft\Farah\Module\DOMWriter\AssetHref;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\FileInfoResultBuilder;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\MapResultBuilder;
@@ -61,10 +60,14 @@ final class APKInfoBuilder implements ExecutableBuilderStrategyInterface {
         $branches = new DOMWriterFromDocumentDelegate(static function () use ($project): DOMDocument {
             $document = new DOMDocument();
             $root = $document->appendChild($document->createElement('branches'));
-            foreach (array_keys(self::filesByBranch($project)) as $branch) {
+            foreach (self::filesByBranch($project) as $branch => $entries) {
+                $versions = self::versions($entries);
+                $latest = reset($versions);
                 $node = $document->createElement('branch');
                 $node->setAttribute('name', (string) $branch);
                 $node->setAttribute('query', '?branch=' . rawurlencode((string) $branch));
+                $node->setAttribute('modifiedAt', gmdate(DATE_ATOM, $latest->getMTime()));
+                $node->setAttribute('sizeBytes', (string) $latest->getSize());
                 $root->appendChild($node);
             }
             return $document;

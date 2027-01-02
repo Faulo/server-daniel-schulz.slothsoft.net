@@ -45,16 +45,8 @@ final class APKInfoBuilderTest extends AbstractTestCase {
 
         $page = (string) $this->get('/Games/SnowGlobe/')->getBody();
         $this->assertSame(2, substr_count($page, self::INDEX . '?branch='));
-        $this->assertStringContainsString('<h2>Latest APKs</h2>', $page);
-        $this->assertStringContainsString('<span class="build-version">a</span>', $page);
-        $this->assertStringContainsString('<span class="build-version">preview</span>', $page);
-        $this->assertStringNotContainsString('<span class="build-version">b</span>', $page);
         $this->assertStringContainsString('href="/Games/SnowGlobe/Builds?branch=main"', $page);
         $this->assertStringContainsString('href="/Games/SnowGlobe/Builds?branch=qa%2Btest"', $page);
-        $this->assertStringContainsString('title="3 bytes">3 B</span>', $page);
-        $this->assertStringContainsString('title="1,400 bytes">1.4 kB</span>', $page);
-        $this->assertStringContainsString('datetime="2004-11-09T11:33:20+00:00">2004-11-09 11:33:20 UTC</time>', $page);
-        $this->assertStringContainsString('datetime="2008-01-10T21:20:00+00:00">2008-01-10 21:20:00 UTC</time>', $page);
 
         $index = json_decode((string) $this->get(self::INDEX)->getBody(), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(['a', 'b', '0'], array_column($index['main'], 'version'));

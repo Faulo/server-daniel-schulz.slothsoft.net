@@ -66,6 +66,7 @@ final class APKInfoBuilder implements ExecutableBuilderStrategyInterface {
                 $node = $document->createElement('branch');
                 $node->setAttribute('name', (string) $branch);
                 $node->setAttribute('query', '?branch=' . rawurlencode((string) $branch));
+                $node->setAttribute('version', (string) key($versions));
                 $node->setAttribute('modifiedAt', gmdate(DATE_ATOM, $latest->getMTime()));
                 $node->setAttribute('sizeBytes', (string) $latest->getSize());
                 $root->appendChild($node);

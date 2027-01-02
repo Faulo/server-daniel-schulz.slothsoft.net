@@ -22,8 +22,8 @@ final class BuildInfo {
                 if (! $build->isValid()) {
                     continue;
                 }
-                if ($build->project === $project && $build->branch === $branch) {
-                    $build->load();
+                if ($build->project === $project && ($branch === '' || $build->branch === $branch)) {
+                    $build->load($branch !== '');
                 }
                 yield $build;
             }
@@ -46,15 +46,19 @@ final class BuildInfo {
             yield 'unityVersion' => $this->unityVersion;
         }
         if ($this->isValid()) {
-            yield 'timestamp' => FileSystem::changetime($this->getIndexFile());
-            yield 'datetime' => date('d.m.y H:i:s', FileSystem::changetime($this->getIndexFile()));
+            $timestamp = FileSystem::changetime($this->getIndexFile());
+            yield 'timestamp' => $timestamp;
+            yield 'datetime' => date('d.m.y H:i:s', $timestamp);
+            yield 'modifiedAt' => gmdate(DATE_ATOM, $timestamp);
         }
-        if ($this->settings) {
+        if (isset($this->settings['productName'])) {
             yield 'name' => $this->settings['productName'];
+        }
+        if (isset($this->settings['companyName'])) {
             yield 'credits' => $this->settings['companyName'];
-            if (isset($this->settings['productVersion'])) {
-                yield 'version' => $this->settings['productVersion'];
-            }
+        }
+        if (isset($this->settings['productVersion'])) {
+            yield 'version' => $this->settings['productVersion'];
         }
     }
     
@@ -71,7 +75,7 @@ final class BuildInfo {
         return $this->directory . self::INDEX_FILE;
     }
     
-    private function getSettings($textContent): array {
+    private function getSettings($textContent): ?array {
         $match = [];
         if (preg_match('~"(Build/.+\.json)"~', $textContent, $match)) {
             $settingsFile = "/$match[1]";
@@ -91,10 +95,10 @@ final class BuildInfo {
             $this->unityVersion = '2021';
             return $this->parseSettings($match[1]);
         }
-        throw new RuntimeException('Unable to determine settings from index.html');
+        return null;
     }
     
-    private function parseSettings($json): array {
+    private function parseSettings($json): ?array {
         $json = trim($json);
         $json = str_replace('buildUrl + "', '"Build', $json);
         $json = str_replace('unityShowBanner', 'false', $json);
@@ -104,11 +108,18 @@ final class BuildInfo {
         $json = preg_replace('~\s([a-zA-Z]+):\s~', ' "$1": ', $json);
         $json = preg_replace('~//.+~', '', $json);
         $json = preg_replace('~,\s+}$~', '}', $json);
-        return json_decode($json, true);
+        $settings = json_decode($json, true);
+        return is_array($settings) ? $settings : null;
     }
     
-    private function load(): void {
-        $this->indexDocument = @DOMHelper::loadDocument($this->getIndexFile(), true);
-        $this->settings = $this->getSettings($this->indexDocument->textContent);
+    private function load(bool $includePlayer): void {
+        $document = @DOMHelper::loadDocument($this->getIndexFile(), true);
+        $this->settings = $this->getSettings($document->textContent);
+        if ($includePlayer) {
+            if ($this->settings === null) {
+                throw new RuntimeException('Unable to determine settings from index.html');
+            }
+            $this->indexDocument = $document;
+        }
     }
 }

@@ -55,6 +55,7 @@
         </fragment>
         <fragment name="game">
             <import ref="/api/default" />
+            <use-document ref="/api/webgl" name="webgl" />
             <use-document ref="/api/build" name="builds" />
         </fragment>
         <fragment name="game-jams">

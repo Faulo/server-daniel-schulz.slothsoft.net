@@ -37,6 +37,7 @@ final class WebGLInfoBuilderTest extends AbstractTestCase {
         $html = "$project/main/html";
         mkdir("$html/Build", 0777, true);
         mkdir("$project/preview+qa/html/Build", 0777, true);
+        mkdir("$project/legacy/html", 0777, true);
         mkdir("$project/android/html", 0777, true);
         file_put_contents("$project/main/nightly.apk", 'android');
         file_put_contents("$project/android/preview.apk", 'android only');
@@ -57,7 +58,11 @@ final class WebGLInfoBuilderTest extends AbstractTestCase {
             </body></html>
             HTML;
         file_put_contents("$html/index.html", $player);
-        file_put_contents("$project/preview+qa/html/index.html", $player);
+        touch("$html/index.html", 1100000000);
+        file_put_contents("$project/preview+qa/html/index.html", str_replace('"1.2"', '"1.3"', $player));
+        touch("$project/preview+qa/html/index.html", 1200000000);
+        file_put_contents("$project/legacy/html/index.html", str_replace('productVersion: "1.2",', '', $player));
+        touch("$project/legacy/html/index.html", 1000000000);
         file_put_contents("$project/preview+qa/html/$loaderPath", '/* preview */');
         file_put_contents("$html/$loaderPath", 'function createUnityInstance() {}');
         file_put_contents("$html/Build/demo.data.unityweb", "\x00\x01\xff");
@@ -66,6 +71,11 @@ final class WebGLInfoBuilderTest extends AbstractTestCase {
         $picker = (string) $this->get('/Games/SnowGlobe/')->getBody();
         $this->assertStringContainsString('href="/Games/SnowGlobe/WebGL/main/"', $picker);
         $this->assertStringContainsString('href="/Games/SnowGlobe/WebGL/preview%2Bqa/"', $picker);
+        $text = strip_tags($picker);
+        $this->assertStringContainsString('Play main · v1.2 · 2004-11-09 11:33:20 UTC', $text);
+        $this->assertStringContainsString('Play preview+qa · v1.3 · 2008-01-10 21:20:00 UTC', $text);
+        $this->assertStringContainsString('Play legacy · 2001-09-09 01:46:40 UTC', $text);
+        $this->assertStringContainsString('Download main · nightly · 7 B', $text);
         $preview = (string) $this->get('/Games/SnowGlobe/WebGL/preview%2Bqa/')->getBody();
         $previewLoader = '/slothsoft@daniel-schulz.slothsoft.net/webgl/SnowGlobe/preview%2Bqa/' . $loaderPath;
         $this->assertStringContainsString('src="' . $previewLoader . '"', $preview);

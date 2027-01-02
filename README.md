@@ -28,6 +28,8 @@ the `/api/webgl` XML asset, even when the branch has no downloads.
 The **Play in browser** section on `/Games/<project>/` links to the unlisted
 `/Games/<project>/WebGL/<branch>/` player pages, such as
 [SnowGlobe main](https://daniel-schulz.ddev.site/Games/SnowGlobe/WebGL/main/).
+Each link shows the Unity product version when available and the UTC
+modification time of the branch's `html/index.html`.
 The `/WebGL/` directory under each game redirects to the game page.
 The `/pages/webgl-build` fragment
 renders the selected export. The module's `/webgl/<project>/<branch>/` asset
@@ -56,8 +58,8 @@ The JSON index maps each branch name to an array of builds sorted by
 `main[0]` contains the latest main build with `version`, `sizeBytes`,
 `modifiedAt`, and an absolute `downloadUrl`.
 
-The SnowGlobe page links to the latest file on each nonempty branch and
-shows its file size and UTC modification time.
+The **Latest APKs** section links to the latest file on each nonempty branch
+and shows its version from the JSON index, file size and UTC modification time.
 The [main download](https://daniel-schulz.ddev.site/Games/SnowGlobe/Builds?branch=main)
 serves the same file as `main[0]`. Modification times are compared in seconds.
 Ties are resolved by ascending version string.
@@ -66,6 +68,7 @@ For a specific build, follow its `downloadUrl` or request
 `/Games/SnowGlobe/Builds?branch=main&version=<version>`. A version without
 a branch returns HTTP 400. An unknown branch or version returns HTTP 404.
 
-The `/pages/game` fragment uses the `xml` stream of `/api/build` to render
-branch links and their `sizeBytes` and `modifiedAt` attributes. The default
+The `/pages/game` fragment reads `version` and `modifiedAt` from `/api/webgl`
+for the selected project. The `xml` stream of `/api/build` supplies the APK
+links and their `version`, `sizeBytes` and `modifiedAt` attributes. The default
 stream remains the JSON index.

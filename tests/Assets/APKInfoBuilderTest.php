@@ -45,6 +45,10 @@ final class APKInfoBuilderTest extends AbstractTestCase {
 
         $page = (string) $this->get('/Games/SnowGlobe/')->getBody();
         $this->assertSame(2, substr_count($page, self::INDEX . '?branch='));
+        $this->assertStringContainsString('<h2>Latest APKs</h2>', $page);
+        $this->assertStringContainsString('<span class="build-version">a</span>', $page);
+        $this->assertStringContainsString('<span class="build-version">preview</span>', $page);
+        $this->assertStringNotContainsString('<span class="build-version">b</span>', $page);
         $this->assertStringContainsString('href="/Games/SnowGlobe/Builds?branch=main"', $page);
         $this->assertStringContainsString('href="/Games/SnowGlobe/Builds?branch=qa%2Btest"', $page);
         $this->assertStringContainsString('title="3 bytes">3 B</span>', $page);

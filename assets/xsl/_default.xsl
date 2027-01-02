@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xsl:stylesheet version="1.0" xmlns="http://www.w3.org/1999/xhtml" xmlns:sfs="http://schema.slothsoft.net/farah/sitemap" xmlns:html="http://www.w3.org/1999/xhtml" xmlns:svg="http://www.w3.org/2000/svg" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-    xmlns:sfm="http://schema.slothsoft.net/farah/module" xmlns:ssp="http://schema.slothsoft.net/schema/presskit" xmlns:sfd="http://schema.slothsoft.net/farah/dictionary"
-    xmlns:str="http://exslt.org/strings" exclude-result-prefixes="str">
+<xsl:stylesheet version="1.0" xmlns="http://www.w3.org/1999/xhtml" xmlns:sfs="http://schema.slothsoft.net/farah/sitemap" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+                xmlns:sfm="http://schema.slothsoft.net/farah/module" xmlns:ssp="http://schema.slothsoft.net/schema/presskit" xmlns:sfd="http://schema.slothsoft.net/farah/dictionary"
+                xmlns:str="http://exslt.org/strings" exclude-result-prefixes="str">
 
     <xsl:import href="farah://slothsoft@schema/xsl/presskit.functions" />
 
@@ -48,6 +48,7 @@
                                     <xsl:value-of select="$requestedPage/@name" />
                                     <xsl:text>.content</xsl:text>
                                 </div>
+                                <xsl:variable name="players" select="sfm:document-info[@name='webgl']/builds/build-info[@project=$requestedPage/@name]" />
                                 <xsl:for-each select="$requestedPage/sfs:page[@name='WebGL']">
                                     <article>
                                         <h2>Play in browser</h2>
@@ -59,6 +60,7 @@
                                                         <xsl:text>Play </xsl:text>
                                                         <xsl:value-of select="@name" />
                                                     </a>
+                                                    <xsl:apply-templates select="$players[@branch=current()/@name]" mode="details" />
                                                 </li>
                                             </xsl:for-each>
                                         </ul>
@@ -66,7 +68,7 @@
                                 </xsl:for-each>
                                 <xsl:for-each select="sfm:document-info[@name='builds']/branches[branch]">
                                     <article>
-                                        <h2>Latest builds</h2>
+                                        <h2>Latest APKs</h2>
                                         <ul>
                                             <xsl:for-each select="branch">
                                                 <xsl:sort select="@name" />
@@ -75,15 +77,7 @@
                                                         <xsl:text>Download </xsl:text>
                                                         <xsl:value-of select="@name" />
                                                     </a>
-                                                    <xsl:text> · </xsl:text>
-                                                    <small>
-                                                        <xsl:apply-templates select="@sizeBytes" />
-                                                        <xsl:text> · </xsl:text>
-                                                        <time datetime="{@modifiedAt}">
-                                                            <xsl:value-of select="translate(substring(@modifiedAt, 1, 19), 'T', ' ')" />
-                                                            <xsl:text> UTC</xsl:text>
-                                                        </time>
-                                                    </small>
+                                                    <xsl:apply-templates select="." mode="details" />
                                                 </li>
                                             </xsl:for-each>
                                         </ul>
@@ -95,6 +89,27 @@
                 </div>
             </body>
         </html>
+    </xsl:template>
+
+    <xsl:template match="build-info | branch" mode="details">
+        <xsl:text> · </xsl:text>
+        <small>
+            <xsl:if test="string(@version)">
+                <span class="build-version">
+                    <xsl:text>v</xsl:text>
+                    <xsl:value-of select="@version" />
+                </span>
+                <xsl:text> · </xsl:text>
+            </xsl:if>
+            <xsl:if test="@sizeBytes">
+                <xsl:apply-templates select="@sizeBytes" />
+                <xsl:text> · </xsl:text>
+            </xsl:if>
+            <time datetime="{@modifiedAt}">
+                <xsl:value-of select="translate(substring(@modifiedAt, 1, 19), 'T', ' ')" />
+                <xsl:text> UTC</xsl:text>
+            </time>
+        </small>
     </xsl:template>
 
     <xsl:template match="@sizeBytes">

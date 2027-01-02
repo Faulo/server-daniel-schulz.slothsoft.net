@@ -261,6 +261,10 @@ article, section {
 	min-height: 1em;
 }
 
+.build-version {
+	overflow-wrap: anywhere;
+}
+
 main>h1 {
 	font-size: 1.5em;
 	margin-top: 0;
